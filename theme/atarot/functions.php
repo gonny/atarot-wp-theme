@@ -35,84 +35,37 @@ class iNoveOptions {
 			$options = iNoveOptions::getOptions();
 
 			// meta
-			$options['description'] = stripslashes($_POST['description']);
-			$options['keywords'] = stripslashes($_POST['keywords']);
+			$options['description'] = stripslashes($_POST['description'] ?? '');
+			$options['keywords'] = stripslashes($_POST['keywords'] ?? '');
 
 			// google custom search engine
-			if ($_POST['google_cse']) {
-				$options['google_cse'] = (bool)true;
-			} else {
-				$options['google_cse'] = (bool)false;
-			}
-			$options['google_cse_cx'] = stripslashes($_POST['google_cse_cx']);
+			$options['google_cse'] = !empty($_POST['google_cse']);
+			$options['google_cse_cx'] = stripslashes($_POST['google_cse_cx'] ?? '');
 
 			// menu
-			$options['menu_type'] = stripslashes($_POST['menu_type']);
+			$options['menu_type'] = stripslashes($_POST['menu_type'] ?? 'pages');
 
 			// notice
-			if ($_POST['notice']) {
-				$options['notice'] = (bool)true;
-			} else {
-				$options['notice'] = (bool)false;
-			}
-			$options['notice_content'] = stripslashes($_POST['notice_content']);
+			$options['notice'] = !empty($_POST['notice']);
+			$options['notice_content'] = stripslashes($_POST['notice_content'] ?? '');
 
 			// showcase
-			if (!$_POST['showcase_registered']) {
-				$options['showcase_registered'] = (bool)false;
-			} else {
-				$options['showcase_registered'] = (bool)true;
-			}
-			if (!$_POST['showcase_commentator']) {
-				$options['showcase_commentator'] = (bool)false;
-			} else {
-				$options['showcase_commentator'] = (bool)true;
-			}
-			if (!$_POST['showcase_visitor']) {
-				$options['showcase_visitor'] = (bool)false;
-			} else {
-				$options['showcase_visitor'] = (bool)true;
-			}
-			if ($_POST['showcase_caption']) {
-				$options['showcase_caption'] = (bool)true;
-			} else {
-				$options['showcase_caption'] = (bool)false;
-			}
-			$options['showcase_title'] = stripslashes($_POST['showcase_title']);
-			$options['showcase_content'] = stripslashes($_POST['showcase_content']);
+			$options['showcase_registered'] = !empty($_POST['showcase_registered']);
+			$options['showcase_commentator'] = !empty($_POST['showcase_commentator']);
+			$options['showcase_visitor'] = !empty($_POST['showcase_visitor']);
+			$options['showcase_caption'] = !empty($_POST['showcase_caption']);
+			$options['showcase_title'] = stripslashes($_POST['showcase_title'] ?? '');
+			$options['showcase_content'] = stripslashes($_POST['showcase_content'] ?? '');
 
 			// categories & tags
-			if ($_POST['categories']) {
-				$options['categories'] = (bool)true;
-			} else {
-				$options['categories'] = (bool)false;
-			}
-			if (!$_POST['tags']) {
-				$options['tags'] = (bool)false;
-			} else {
-				$options['tags'] = (bool)true;
-			}
+			$options['categories'] = !empty($_POST['categories']);
+			$options['tags'] = !empty($_POST['tags']);
 
 			// feed
-			if ($_POST['feed']) {
-				$options['feed'] = (bool)true;
-			} else {
-				$options['feed'] = (bool)false;
-			}
-
-			// feed
-			if ($_POST['feed']) {
-				$options['feed'] = (bool)true;
-			} else {
-				$options['feed'] = (bool)false;
-			}
-			$options['feed_url'] = stripslashes($_POST['feed_url']);
-			if ($_POST['feed_email']) {
-				$options['feed_email'] = (bool)true;
-			} else {
-				$options['feed_email'] = (bool)false;
-			}
-			$options['feed_url_email'] = stripslashes($_POST['feed_url_email']);
+			$options['feed'] = !empty($_POST['feed']);
+			$options['feed_url'] = stripslashes($_POST['feed_url'] ?? '');
+			$options['feed_email'] = !empty($_POST['feed_email']);
+			$options['feed_url_email'] = stripslashes($_POST['feed_url_email'] ?? '');
 
 			update_option('inove_options', $options);
 
@@ -161,7 +114,7 @@ class iNoveOptions {
 						<?php _e('CX:', 'inove'); ?>
 						 <input type="text" name="google_cse_cx" id="google_cse_cx" class="code" size="40" value="<?php echo($options['google_cse_cx']); ?>">
 						<br/>
-						<?php _e('Find <code>name="cx"</code> in the <strong>Search box code</strong> of <a href="http://www.google.com/coop/cse/">Google Custom Search Engine</a>, and type the <code>value</code> here.<br/>For example: <code>014782006753236413342:1ltfrybsbz4</code>', 'inove'); ?>
+						<?php _e('Find <code>name="cx"</code> in the <strong>Search box code</strong> of <a href="https://www.google.com/coop/cse/">Google Custom Search Engine</a>, and type the <code>value</code> here.<br/>For example: <code>014782006753236413342:1ltfrybsbz4</code>', 'inove'); ?>
 					</td>
 				</tr>
 			</tbody>
@@ -307,6 +260,7 @@ add_action('admin_menu', array('iNoveOptions', 'add'));
 
 function atarot_theme_setup() {
 	add_theme_support('title-tag');
+	add_theme_support('html5', array('search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script'));
 	add_theme_support('yoast-seo-breadcrumbs');
 }
 add_action('after_setup_theme', 'atarot_theme_setup');
@@ -315,18 +269,67 @@ function atarot_has_yoast_seo() {
 	return function_exists('yoast_breadcrumb');
 }
 
+function atarot_normalize_https_url($url) {
+	$url = trim((string) $url);
+	if ($url === '') {
+		return '';
+	}
+
+	if (!preg_match('#^https?://#i', $url)) {
+		return 'https://' . ltrim($url, '/');
+	}
+
+	return preg_replace('#^http://#i', 'https://', $url);
+}
+
+function atarot_get_feed_url() {
+	$options = get_option('inove_options');
+	if (!empty($options['feed']) && !empty($options['feed_url'])) {
+		return atarot_normalize_https_url($options['feed_url']);
+	}
+
+	return get_bloginfo('rss2_url');
+}
+
 function atarot_render_breadcrumbs() {
-	if (!atarot_has_yoast_seo() || is_front_page() || is_home()) {
+	if (is_front_page() || is_home()) {
 		return;
 	}
 
-	yoast_breadcrumb('<div id="breadcrumbs" class="breadcrumbs">', '</div>');
+	if ( function_exists('yoast_breadcrumb') ) {
+  	yoast_breadcrumb('<div id="postpath" class="breadcrumbs">', '</div>');
+	} else {
+			echo "<div id=\"postpath\">" . get_the_category_list(', ') . " &gt; " . get_the_title() . "</div>";
+	}
+
 }
+
+function atarot_get_adsense_markup($slot = '6155031655', $extra_class = 'gg') {
+	return '<div class="reklama ' . esc_attr($extra_class) . '" id="ad-' . esc_attr($slot) . '"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7383489556823532" data-ad-slot="' . esc_attr($slot) . '" data-ad-format="horizontal" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>';
+}
+
+function atarot_output_adsense_loader() {
+	echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7383489556823532" crossorigin="anonymous"></script>';
+}
+add_action('wp_head', 'atarot_output_adsense_loader', 1);
+
+function atarot_output_analytics() {
+	?>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P2DC7FS9TX"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-P2DC7FS9TX');
+</script>
+	<?php
+}
+add_action('wp_head', 'atarot_output_analytics', 2);
 
 
 /** l10n */
 function theme_init(){
-	load_theme_textdomain('inove');
+	load_theme_textdomain('inove', get_template_directory() . '/languages');
 }
 add_action ('init', 'theme_init');
 
@@ -397,9 +400,12 @@ if (function_exists('wp_list_comments')) {
 	// comment count
 	add_filter('get_comments_number', 'comment_count', 0);
 	function comment_count( $commentcount ) {
-		global $id;
-		$_commnets = get_comments('post_id=' . $id);
-		$comments_by_type = &separate_comments($_commnets);
+		$post_id = get_the_ID();
+		if (!$post_id) {
+			return $commentcount;
+		}
+		$_comments = get_comments('post_id=' . $post_id);
+		$comments_by_type = separate_comments($_comments);
 		return count($comments_by_type['comment']);
 	}
 }
@@ -408,11 +414,19 @@ if (function_exists('wp_list_comments')) {
 function custom_comments($comment, $args, $depth) {
 	$GLOBALS['comment'] = $comment;
 	global $commentcount;
-	if(!$commentcount) {
+	if (empty($commentcount)) {
 		$commentcount = 0;
 	}
+
+	// E-mail autora prispevku (nahrazuje odstranenou get_the_author_email()).
+	$post_author_email = '';
+	$current_post = get_post($comment->comment_post_ID);
+	if ($current_post) {
+		$post_author_email = get_the_author_meta('user_email', $current_post->post_author);
+	}
+	$is_admin_comment = ($post_author_email && $comment->comment_author_email === $post_author_email);
 ?>
-	<li class="comment <?php if($comment->comment_author_email == get_the_author_email()) {echo 'admincomment';} else {echo 'regularcomment';} ?>" id="comment-<?php comment_ID() ?>">
+	<li class="comment <?php echo $is_admin_comment ? 'admincomment' : 'regularcomment'; ?>" id="comment-<?php comment_ID() ?>">
 		<div class="author">
 			<div class="pic">
 				<?php if (function_exists('get_avatar') && get_option('show_avatars')) { echo get_avatar($comment, 32); } ?>
@@ -436,7 +450,7 @@ function custom_comments($comment, $args, $depth) {
 
 		<div class="info">
 			<div class="date">
-				<? printf( __('%1$s at %2$s', 'inove'), get_comment_time(__('F jS, Y', 'inove')), get_comment_time(__('H:i', 'inove')) ); ?>
+				<?php printf( __('%1$s at %2$s', 'inove'), get_comment_time(__('F jS, Y', 'inove')), get_comment_time(__('H:i', 'inove')) ); ?>
 					 | <a href="#comment-<?php comment_ID() ?>"><?php printf('#%1$s', ++$commentcount); ?></a>
 			</div>
 			<div class="act">

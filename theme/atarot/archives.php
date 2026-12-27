@@ -7,19 +7,18 @@ Template Name: Archives
 <?php get_header(); ?>
 <?php $options = get_option('inove_options'); ?>
 			<!-- heading START -->
-  		<div id="heading"><h2><?php the_title(); ?></h2></div>
+  		<div id="heading"><h1><?php the_title(); ?></h1></div>
   			<!-- heading END-->
   			<!-- innerContent START-->
         <div id="innerContent">
 
-<?php if (have_posts()) : the_post(); update_post_caches($posts); ?>
-
+<?php if (have_posts()) : the_post(); ?>
+	<?php atarot_render_breadcrumbs(); ?>
 	<div class="post" id="post-<?php the_ID(); ?>">
-		<h2><?php the_title(); ?></h2>
 		<div class="info">
 			<span class="date"><?php the_modified_time(__('F jS, Y', 'inove')); ?></span>
 			<div class="act">
-				<?php if ($comments || comments_open()) : ?>
+				<?php if (get_comments_number() || comments_open()) : ?>
 					<span class="comments"><a href="#comments"><?php _e('Goto comments', 'inove'); ?></a></span>
 					<span class="addcomment"><a href="#respond"><?php _e('Leave a comment', 'inove'); ?></a></span>
 				<?php endif; ?>
