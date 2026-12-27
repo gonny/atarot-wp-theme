@@ -304,11 +304,23 @@ function atarot_render_breadcrumbs() {
 
 }
 
+// AdSense je vypnuty; kod zustava pro pripadne znovu zapnuti.
+// Zapnuti: definovat ATAROT_ADSENSE_ENABLED jako true ve wp-config.php.
+function atarot_adsense_enabled() {
+	return defined('ATAROT_ADSENSE_ENABLED') && ATAROT_ADSENSE_ENABLED;
+}
+
 function atarot_get_adsense_markup($slot = '6155031655', $extra_class = 'gg') {
+	if (!atarot_adsense_enabled()) {
+		return '';
+	}
 	return '<div class="reklama ' . esc_attr($extra_class) . '" id="ad-' . esc_attr($slot) . '"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7383489556823532" data-ad-slot="' . esc_attr($slot) . '" data-ad-format="horizontal" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>';
 }
 
 function atarot_output_adsense_loader() {
+	if (!atarot_adsense_enabled()) {
+		return;
+	}
 	echo '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7383489556823532" crossorigin="anonymous"></script>';
 }
 add_action('wp_head', 'atarot_output_adsense_loader', 1);
