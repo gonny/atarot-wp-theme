@@ -32,7 +32,7 @@
   			<!-- innerContent START-->
         <div id="innerContent">
 <?php if (have_posts()) : ?>
-    
+  <?php atarot_render_breadcrumbs(); ?>
 	<?php 
     echo atarot_get_adsense_markup('6155031655', 'af');
 //    echo '<div class="reklama gg" id="adgg"><script type="text/javascript"><!--

@@ -292,11 +292,16 @@ function atarot_get_feed_url() {
 }
 
 function atarot_render_breadcrumbs() {
-	if (!atarot_has_yoast_seo() || is_front_page() || is_home()) {
+	if (is_front_page() || is_home()) {
 		return;
 	}
 
-	yoast_breadcrumb('<div id="breadcrumbs" class="breadcrumbs">', '</div>');
+	if ( function_exists('yoast_breadcrumb') ) {
+  	yoast_breadcrumb('<div id="postpath" class="breadcrumbs">', '</div>');
+	} else {
+			echo "<div id=\"postpath\">" . get_the_category_list(', ') . " &gt; " . get_the_title() . "</div>";
+	}
+
 }
 
 function atarot_get_adsense_markup($slot = '6155031655', $extra_class = 'gg') {

@@ -13,7 +13,7 @@ Template Name: Archives
         <div id="innerContent">
 
 <?php if (have_posts()) : the_post(); ?>
-
+	<?php atarot_render_breadcrumbs(); ?>
 	<div class="post" id="post-<?php the_ID(); ?>">
 		<div class="info">
 			<span class="date"><?php the_modified_time(__('F jS, Y', 'inove')); ?></span>

@@ -7,6 +7,7 @@
 <!-- innerContent START-->
 <div id="innerContent">
   <?php if (have_posts()) : the_post(); ?>
+  <?php atarot_render_breadcrumbs(); ?>
   <div class="post page" id="post-<?php the_ID(); ?>">
     <div class="content">
       <?php the_content(); ?>

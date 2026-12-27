@@ -121,7 +121,6 @@
 
 <!-- content START -->
 <div id="content">
-	<?php atarot_render_breadcrumbs(); ?>
 	<?php get_sidebar('left'); ?>
     <!-- main START -->
     <main id="main">

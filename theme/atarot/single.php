@@ -8,10 +8,7 @@
         <div id="innerContent">
         
 <?php if (have_posts()) : the_post(); ?>
-	<div id="postpath">
-		 <?php the_category(', '); ?>
-		 &gt; <?php the_title(); ?>
-	</div>
+	<?php atarot_render_breadcrumbs(); ?>
 
 	<div class="post single" id="post-<?php the_ID(); ?>">
 		<div class="content">
